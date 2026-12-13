@@ -47,6 +47,7 @@ import { MemoryCardGame } from './components/MemoryCardGame';
 import { SpotDiffGame } from './components/SpotDiffGame';
 import { LeaderboardPanel } from './components/LeaderboardPanel';
 import { AdminModal, type AdminModalTab } from './components/AdminModal';
+import { RulesModal } from './components/RulesModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { soundFx } from './utils/sound';
 import { useFullscreen } from './hooks/useFullscreen';
@@ -59,6 +60,7 @@ export default function App() {
   const [pendingSetupGame, setPendingSetupGame] = useState<GameKind | null>(null);
   const [leaderboardTab, setLeaderboardTab] = useState<GameKind>('memory');
   const [adminOpen, setAdminOpen] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
   const [adminInitialTab, setAdminInitialTab] = useState<AdminModalTab>('media');
 
   const [user, setUser] = useState<User | null>(null);
@@ -262,6 +264,7 @@ export default function App() {
       if (remaining <= 0) {
         setPendingSetupGame(null);
         setAdminOpen(false);
+        setRulesOpen(false);
         setIdleRemainingWarning(null);
         setView('ATTRACT');
       } else if (remaining <= 5) {
@@ -354,9 +357,12 @@ export default function App() {
             onEnterMenu={() => {
               markActivity();
               setView('MENU');
+              setRulesOpen(true);
             }}
             mediaConfig={mediaConfig}
             customVideoUrl={customVideoUrl}
+            muted={muted}
+            onToggleMute={handleToggleMute}
           />
         )}
 
@@ -364,15 +370,23 @@ export default function App() {
           <GameMenu
             onSelectGame={(game) => {
               markActivity();
+              setRulesOpen(false);
               setPendingSetupGame(game);
             }}
             onOpenLeaderboard={(tab) => {
               markActivity();
+              setRulesOpen(false);
               if (tab) setLeaderboardTab(tab);
               setView('LEADERBOARD');
             }}
-            onOpenAdmin={() => openAdminModal('media')}
-            onReturnToAttract={() => setView('ATTRACT')}
+            onOpenAdmin={() => {
+              setRulesOpen(false);
+              openAdminModal('media');
+            }}
+            onReturnToAttract={() => {
+              setRulesOpen(false);
+              setView('ATTRACT');
+            }}
             memoryLeaders={memoryLeaders}
             spotDiffLeaders={spotDiffLeaders}
             timerConfig={timerConfig}
@@ -454,6 +468,17 @@ export default function App() {
             onToggleFullscreen={() => {
               markActivity();
               void toggleFullscreen();
+            }}
+          />
+        )}
+
+        {/* Rules Explanation Modal (Shown after leaving Attract Loop) */}
+        {rulesOpen && view === 'MENU' && !pendingSetupGame && !adminOpen && (
+          <RulesModal
+            timerConfig={timerConfig}
+            onClose={() => {
+              markActivity();
+              setRulesOpen(false);
             }}
           />
         )}
