@@ -1,0 +1,6 @@
+{
+  "name": "Lumina Arcade — Memory & Spot the Difference",
+  "description": "Aplikasi web dua permainan interaktif (Rune Rush dan Odin's Eye) dengan tampilan video looping otomatis, sistem skor, dan leaderboard real-time berbasis Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

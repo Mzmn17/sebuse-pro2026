@@ -1,0 +1,278 @@
+{
+  "entities": {
+    "MemoryScore": {
+      "title": "MemoryScore",
+      "description": "Recorded score entry for the Memory Card matching game.",
+      "type": "object",
+      "properties": {
+        "playerName": {
+          "type": "string",
+          "description": "Display alias chosen by the player.",
+          "minLength": 2,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9 _.-]+$"
+        },
+        "score": {
+          "type": "integer",
+          "description": "Final computed game score."
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["easy", "medium", "hard"],
+          "description": "Grid difficulty level played."
+        },
+        "moves": {
+          "type": "integer",
+          "description": "Total card pair attempts made."
+        },
+        "durationSec": {
+          "type": "integer",
+          "description": "Total elapsed seconds to finish."
+        },
+        "accuracy": {
+          "type": "integer",
+          "description": "Match accuracy percentage from 0 to 100."
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the submitting session.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the score was recorded."
+        }
+      },
+      "required": [
+        "playerName",
+        "score",
+        "difficulty",
+        "moves",
+        "durationSec",
+        "accuracy",
+        "ownerUid",
+        "createdAt"
+      ]
+    },
+    "SpotDiffScore": {
+      "title": "SpotDiffScore",
+      "description": "Recorded score entry for the Spot the Difference game.",
+      "type": "object",
+      "properties": {
+        "playerName": {
+          "type": "string",
+          "description": "Display alias chosen by the player.",
+          "minLength": 2,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9 _.-]+$"
+        },
+        "score": {
+          "type": "integer",
+          "description": "Final computed game score."
+        },
+        "stageId": {
+          "type": "string",
+          "enum": ["cafe", "conservatory", "observatory"],
+          "description": "Scene stage completed."
+        },
+        "foundCount": {
+          "type": "integer",
+          "description": "Number of differences found."
+        },
+        "mistakes": {
+          "type": "integer",
+          "description": "Number of incorrect taps."
+        },
+        "hintsUsed": {
+          "type": "integer",
+          "description": "Number of hints activated."
+        },
+        "durationSec": {
+          "type": "integer",
+          "description": "Total elapsed seconds to finish."
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the submitting session.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the score was recorded."
+        }
+      },
+      "required": [
+        "playerName",
+        "score",
+        "stageId",
+        "foundCount",
+        "mistakes",
+        "hintsUsed",
+        "durationSec",
+        "ownerUid",
+        "createdAt"
+      ]
+    },
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Authenticated player personal high scores and summary stats.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "Preferred player alias.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "bestMemoryScore": {
+          "type": "integer",
+          "description": "Personal highest Memory Card score."
+        },
+        "bestSpotDiffScore": {
+          "type": "integer",
+          "description": "Personal highest Spot the Difference score."
+        },
+        "gamesPlayed": {
+          "type": "integer",
+          "description": "Total recorded games completed."
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching document ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Profile creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Profile update server timestamp."
+        }
+      },
+      "required": [
+        "displayName",
+        "bestMemoryScore",
+        "bestSpotDiffScore",
+        "gamesPlayed",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AttractConfig": {
+      "title": "AttractConfig",
+      "description": "Admin-configured looping media (video or image) displayed on the attract screen.",
+      "type": "object",
+      "properties": {
+        "mediaType": {
+          "type": "string",
+          "enum": ["video", "image"],
+          "description": "Type of media rendered in the attract loop."
+        },
+        "presetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Selected built-in preset or custom media identifier."
+        },
+        "customImageDataUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400000,
+          "description": "Compressed custom image data URL when custom_image preset is active, or empty string."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the admin who updated the setting."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "mediaType",
+        "presetId",
+        "customImageDataUrl",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "GameTimerConfig": {
+      "title": "GameTimerConfig",
+      "description": "Admin-configured countdown timer durations in seconds for Rune Rush difficulties and Odin's Eye.",
+      "type": "object",
+      "properties": {
+        "runeRushEasySec": {
+          "type": "integer",
+          "description": "Countdown duration in seconds for Rune Rush Easy level."
+        },
+        "runeRushMediumSec": {
+          "type": "integer",
+          "description": "Countdown duration in seconds for Rune Rush Medium level."
+        },
+        "runeRushHardSec": {
+          "type": "integer",
+          "description": "Countdown duration in seconds for Rune Rush Hard level."
+        },
+        "odinsEyeSec": {
+          "type": "integer",
+          "description": "Countdown duration in seconds for Odin's Eye."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the admin who updated the timers."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last timer update."
+        }
+      },
+      "required": [
+        "runeRushEasySec",
+        "runeRushMediumSec",
+        "runeRushHardSec",
+        "odinsEyeSec",
+        "updatedBy",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/memory_scores/{scoreId}": {
+      "schema": { "$ref": "#/entities/MemoryScore" },
+      "description": "Real-time leaderboard entries for Memory Card."
+    },
+    "/spot_diff_scores/{scoreId}": {
+      "schema": { "$ref": "#/entities/SpotDiffScore" },
+      "description": "Real-time leaderboard entries for Spot the Difference."
+    },
+    "/players/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Personal best high scores and profile for authenticated players."
+    },
+    "/app_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AttractConfig" },
+      "description": "Global application settings including attract loop media configuration."
+    },
+    "/game_timers/{settingId}": {
+      "schema": { "$ref": "#/entities/GameTimerConfig" },
+      "description": "Admin-configured countdown timer settings for each game."
+    }
+  }
+}

@@ -1,0 +1,330 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser()
+        && (request.auth.token.email == 'muhazman441@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidMemoryScore(data) {
+      return data.keys().hasAll([
+          'playerName',
+          'score',
+          'difficulty',
+          'moves',
+          'durationSec',
+          'accuracy',
+          'ownerUid',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'playerName',
+          'score',
+          'difficulty',
+          'moves',
+          'durationSec',
+          'accuracy',
+          'ownerUid',
+          'createdAt'
+        ])
+        && data.playerName is string
+        && data.playerName.size() >= 2
+        && data.playerName.size() <= 24
+        && data.playerName.matches('^[a-zA-Z0-9 _.-]+$')
+        && data.score is int
+        && data.score >= 0
+        && data.score <= 1000000
+        && data.difficulty is string
+        && data.difficulty in ['easy', 'medium', 'hard']
+        && data.moves is int
+        && data.moves >= 1
+        && data.moves <= 999
+        && data.durationSec is int
+        && data.durationSec >= 1
+        && data.durationSec <= 3600
+        && data.accuracy is int
+        && data.accuracy >= 0
+        && data.accuracy <= 100
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSpotDiffScore(data) {
+      return data.keys().hasAll([
+          'playerName',
+          'score',
+          'stageId',
+          'foundCount',
+          'mistakes',
+          'hintsUsed',
+          'durationSec',
+          'ownerUid',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'playerName',
+          'score',
+          'stageId',
+          'foundCount',
+          'mistakes',
+          'hintsUsed',
+          'durationSec',
+          'ownerUid',
+          'createdAt'
+        ])
+        && data.playerName is string
+        && data.playerName.size() >= 2
+        && data.playerName.size() <= 24
+        && data.playerName.matches('^[a-zA-Z0-9 _.-]+$')
+        && data.score is int
+        && data.score >= 0
+        && data.score <= 1000000
+        && data.stageId is string
+        && data.stageId in ['cafe', 'conservatory', 'observatory', 'spbu_sawah', 'spbu_kincir', 'spbu_dermaga', 'spbu_jembatan']
+        && data.foundCount is int
+        && data.foundCount >= 1
+        && data.foundCount <= 20
+        && data.mistakes is int
+        && data.mistakes >= 0
+        && data.mistakes <= 500
+        && data.hintsUsed is int
+        && data.hintsUsed >= 0
+        && data.hintsUsed <= 20
+        && data.durationSec is int
+        && data.durationSec >= 1
+        && data.durationSec <= 3600
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPlayerProfile(data) {
+      return data.keys().hasAll([
+          'displayName',
+          'bestMemoryScore',
+          'bestSpotDiffScore',
+          'gamesPlayed',
+          'ownerUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'displayName',
+          'bestMemoryScore',
+          'bestSpotDiffScore',
+          'gamesPlayed',
+          'ownerUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 40
+        && data.bestMemoryScore is int
+        && data.bestMemoryScore >= 0
+        && data.bestMemoryScore <= 1000000
+        && data.bestSpotDiffScore is int
+        && data.bestSpotDiffScore >= 0
+        && data.bestSpotDiffScore <= 1000000
+        && data.gamesPlayed is int
+        && data.gamesPlayed >= 0
+        && data.gamesPlayed <= 1000000
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAttractConfig(data) {
+      return data.keys().hasAll([
+          'mediaType',
+          'presetId',
+          'customImageDataUrl',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'mediaType',
+          'presetId',
+          'customImageDataUrl',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.mediaType is string
+        && data.mediaType in ['video', 'image']
+        && data.presetId is string
+        && data.presetId.size() >= 1
+        && data.presetId.size() <= 64
+        && data.presetId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.customImageDataUrl is string
+        && data.customImageDataUrl.size() <= 400000
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGameTimerConfig(data) {
+      return data.keys().hasAll([
+          'runeRushEasySec',
+          'runeRushMediumSec',
+          'runeRushHardSec',
+          'odinsEyeSec',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'runeRushEasySec',
+          'runeRushMediumSec',
+          'runeRushHardSec',
+          'odinsEyeSec',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.runeRushEasySec is int
+        && data.runeRushEasySec >= 15
+        && data.runeRushEasySec <= 1800
+        && data.runeRushMediumSec is int
+        && data.runeRushMediumSec >= 15
+        && data.runeRushMediumSec <= 1800
+        && data.runeRushHardSec is int
+        && data.runeRushHardSec >= 15
+        && data.runeRushHardSec <= 1800
+        && data.odinsEyeSec is int
+        && data.odinsEyeSec >= 15
+        && data.odinsEyeSec <= 1800
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && adminId == request.auth.uid;
+      allow list, create, update, delete: if false;
+    }
+
+    match /memory_scores/{scoreId} {
+      allow get: if isSignedIn() && isValidId(scoreId) && existing().score >= 0;
+      allow list: if isSignedIn() && resource.data.score is int && resource.data.score >= 0;
+      allow create: if isVerifiedUser()
+        && isValidId(scoreId)
+        && isValidMemoryScore(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser()
+        && isValidId(scoreId)
+        && (existing().ownerUid == request.auth.uid || isAdmin());
+    }
+
+    match /spot_diff_scores/{scoreId} {
+      allow get: if isSignedIn() && isValidId(scoreId) && existing().score >= 0;
+      allow list: if isSignedIn() && resource.data.score is int && resource.data.score >= 0;
+      allow create: if isVerifiedUser()
+        && isValidId(scoreId)
+        && isValidSpotDiffScore(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser()
+        && isValidId(scoreId)
+        && (existing().ownerUid == request.auth.uid || isAdmin());
+    }
+
+    match /players/{userId} {
+      allow get: if isSignedIn()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && existing().ownerUid == request.auth.uid;
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidPlayerProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidPlayerProfile(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'bestMemoryScore',
+          'bestSpotDiffScore',
+          'gamesPlayed',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /app_settings/{settingId} {
+      allow get: if isSignedIn() && isValidId(settingId);
+      allow list: if false;
+      allow create: if isAdmin()
+        && isValidId(settingId)
+        && isValidAttractConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(settingId)
+        && isValidAttractConfig(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'mediaType',
+          'presetId',
+          'customImageDataUrl',
+          'updatedBy',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /game_timers/{settingId} {
+      allow get: if isSignedIn() && isValidId(settingId);
+      allow list: if false;
+      allow create: if isAdmin()
+        && isValidId(settingId)
+        && isValidGameTimerConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(settingId)
+        && isValidGameTimerConfig(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'runeRushEasySec',
+          'runeRushMediumSec',
+          'runeRushHardSec',
+          'odinsEyeSec',
+          'updatedBy',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+  }
+}
