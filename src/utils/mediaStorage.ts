@@ -62,8 +62,8 @@ export const ATTRACT_MEDIA_PRESETS: AttractMediaPresetInfo[] = [
     label: 'Gambar Meja Arcade',
     description: 'Gambar latar belakang meja permainan fokus.',
     mediaType: 'image',
-    src: '/src/assets/images/attract_arcade_backdrop_1796627669438.jpg',
-    posterSrc: '/src/assets/images/attract_arcade_backdrop_1796627669438.jpg',
+    src: '/assets/games/covers/arcade-backdrop.jpg',
+    posterSrc: '/assets/games/covers/arcade-backdrop.jpg',
   },
 ];
 

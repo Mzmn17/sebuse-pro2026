@@ -182,32 +182,32 @@ export const STAGE_IMAGE_PAIRS: Record<
   { original: string; modified: string }
 > = {
   cafe: {
-    original: '/assets/odins_eye_opt/cafe_orig.webp',
-    modified: '/assets/odins_eye_opt/cafe_mod.webp',
+    original: '/assets/games/odins-eye/cafe_orig.webp',
+    modified: '/assets/games/odins-eye/cafe_mod.webp',
   },
   conservatory: {
-    original: '/assets/odins_eye_opt/conservatory_orig.webp',
-    modified: '/assets/odins_eye_opt/conservatory_mod.webp',
+    original: '/assets/games/odins-eye/conservatory_orig.webp',
+    modified: '/assets/games/odins-eye/conservatory_mod.webp',
   },
   observatory: {
-    original: '/assets/odins_eye_opt/observatory_orig.webp',
-    modified: '/assets/odins_eye_opt/observatory_mod.webp',
+    original: '/assets/games/odins-eye/observatory_orig.webp',
+    modified: '/assets/games/odins-eye/observatory_mod.webp',
   },
   spbu_sawah: {
-    original: '/assets/odins_eye_opt/spbu_sawah_orig.webp',
-    modified: '/assets/odins_eye_opt/spbu_sawah_mod.webp',
+    original: '/assets/games/odins-eye/spbu_sawah_orig.webp',
+    modified: '/assets/games/odins-eye/spbu_sawah_mod.webp',
   },
   spbu_kincir: {
-    original: '/assets/odins_eye_opt/spbu_kincir_orig.webp',
-    modified: '/assets/odins_eye_opt/spbu_kincir_mod.webp',
+    original: '/assets/games/odins-eye/spbu_kincir_orig.webp',
+    modified: '/assets/games/odins-eye/spbu_kincir_mod.webp',
   },
   spbu_dermaga: {
-    original: '/assets/odins_eye_opt/spbu_dermaga_orig.webp',
-    modified: '/assets/odins_eye_opt/spbu_dermaga_mod.webp',
+    original: '/assets/games/odins-eye/spbu_dermaga_orig.webp',
+    modified: '/assets/games/odins-eye/spbu_dermaga_mod.webp',
   },
   spbu_jembatan: {
-    original: '/assets/odins_eye_opt/spbu_jembatan_orig.webp',
-    modified: '/assets/odins_eye_opt/spbu_jembatan_mod.webp',
+    original: '/assets/games/odins-eye/spbu_jembatan_orig.webp',
+    modified: '/assets/games/odins-eye/spbu_jembatan_mod.webp',
   },
 };
 

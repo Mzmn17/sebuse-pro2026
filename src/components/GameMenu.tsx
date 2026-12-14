@@ -21,8 +21,8 @@ interface GameMenuProps {
   onToggleFullscreen: () => void;
 }
 
-const MEMORY_COVER = '/src/assets/images/upsampled_img_15152849416516316563.jpg';
-const SPOTDIFF_COVER = '/src/assets/images/upsampled_img_17949900920479127485.jpg';
+const MEMORY_COVER = '/assets/games/covers/rune-rush-cover.jpg';
+const SPOTDIFF_COVER = '/assets/games/covers/odins-eye-cover.jpg';
 
 export function GameMenu({
   onSelectGame,
