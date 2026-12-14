@@ -2,7 +2,14 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react
 import { ArrowLeft, CheckCircle2, ClockAlert, Lightbulb, Maximize2, Minimize2, RotateCcw, Timer, Trophy } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import type { PlayMode, SpotDiffStageId } from '../types/game';
-import { SPOTDIFF_STAGES, SpotDiffSceneSvg, STAGE_ORDER } from './SpotDiffScenes';
+import {
+  SPOTDIFF_STAGES,
+  SpotDiffSceneSvg,
+  peekNextSpotDiffStage,
+  pickNextSpotDiffStage,
+  preloadAllSpotDiffStages,
+  preloadSpotDiffStage,
+} from './SpotDiffScenes';
 import { submitSpotDiffScore } from '../firebase/leaderboardService';
 import { soundFx } from '../utils/sound';
 import { clampGameTimerSec } from '../utils/timerStorage';
@@ -26,78 +33,7 @@ interface WrongRipple {
   panel: 'original' | 'modified';
 }
 
-interface StoredStageRotation {
-  queue: SpotDiffStageId[];
-  lastStageId?: SpotDiffStageId;
-}
-
 const DEFAULT_SPOTDIFF_TIME_LIMIT_SEC = 180;
-const STAGE_ROTATION_STORAGE_KEY = 'sebuse_odins_eye_stage_rotation_v1';
-
-let memoryRotationFallback: StoredStageRotation = { queue: [] };
-
-function shuffleStageIds(excludeFirst?: SpotDiffStageId): SpotDiffStageId[] {
-  const copy = [...STAGE_ORDER];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    const tmp = copy[i];
-    copy[i] = copy[j];
-    copy[j] = tmp;
-  }
-  if (excludeFirst && copy.length > 1 && copy[0] === excludeFirst) {
-    const swapIdx = 1 + Math.floor(Math.random() * (copy.length - 1));
-    const tmp = copy[0];
-    copy[0] = copy[swapIdx];
-    copy[swapIdx] = tmp;
-  }
-  return copy;
-}
-
-function pickNextSpotDiffStage(): SpotDiffStageId {
-  let state: StoredStageRotation = memoryRotationFallback;
-  try {
-    const raw = localStorage.getItem(STAGE_ROTATION_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<StoredStageRotation>;
-      if (parsed && Array.isArray(parsed.queue)) {
-        const validQueue = parsed.queue.filter((id): id is SpotDiffStageId =>
-          STAGE_ORDER.includes(id),
-        );
-        const validLast =
-          parsed.lastStageId && STAGE_ORDER.includes(parsed.lastStageId)
-            ? parsed.lastStageId
-            : undefined;
-        state = { queue: validQueue, lastStageId: validLast };
-      }
-    }
-  } catch {
-    // Ignore storage read error
-  }
-
-  let queue = [...state.queue];
-  if (queue.length === 0) {
-    queue = shuffleStageIds(state.lastStageId);
-  } else if (queue[0] === state.lastStageId && queue.length > 1) {
-    const first = queue[0];
-    queue[0] = queue[1];
-    queue[1] = first;
-  }
-
-  const nextStage = queue[0];
-  const nextState: StoredStageRotation = {
-    queue: queue.slice(1),
-    lastStageId: nextStage,
-  };
-  memoryRotationFallback = nextState;
-
-  try {
-    localStorage.setItem(STAGE_ROTATION_STORAGE_KEY, JSON.stringify(nextState));
-  } catch {
-    // Ignore storage write error
-  }
-
-  return nextStage;
-}
 
 export function SpotDiffGame({
   timeLimitSec,
@@ -143,6 +79,24 @@ export function SpotDiffGame({
 
   const stage = SPOTDIFF_STAGES[stageId];
   const totalDiffs = stage.differences.length;
+
+  useEffect(() => {
+    const nextQueuedStage = peekNextSpotDiffStage();
+    let timerId: number | null = null;
+
+    void preloadSpotDiffStage(stageId).then(() => {
+      void preloadSpotDiffStage(nextQueuedStage);
+      timerId = window.setTimeout(() => {
+        void preloadAllSpotDiffStages(nextQueuedStage);
+      }, 400);
+    });
+
+    return () => {
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+      }
+    };
+  }, [stageId]);
 
   const finishStage = useCallback(
     async (

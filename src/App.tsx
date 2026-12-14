@@ -48,6 +48,7 @@ import { SpotDiffGame } from './components/SpotDiffGame';
 import { LeaderboardPanel } from './components/LeaderboardPanel';
 import { AdminModal, type AdminModalTab } from './components/AdminModal';
 import { RulesModal } from './components/RulesModal';
+import { peekNextSpotDiffStage, preloadSpotDiffStage } from './components/SpotDiffScenes';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { soundFx } from './utils/sound';
 import { useFullscreen } from './hooks/useFullscreen';
@@ -231,6 +232,15 @@ export default function App() {
       cancelled = true;
     };
   }, [authReady, user, view, adminOpen]);
+
+  // Preload the next queued Odin's Eye image pair while user is in Menu/Setup
+  useEffect(() => {
+    if (view !== 'MENU') return;
+    const timer = window.setTimeout(() => {
+      void preloadSpotDiffStage(peekNextSpotDiffStage());
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [view]);
 
   // Global inactivity detector -> automatically returns to Attract Loop
   useEffect(() => {

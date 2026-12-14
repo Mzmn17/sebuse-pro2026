@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { SpotDiffStageId } from '../types/game';
 
 export interface DifferenceTarget {
@@ -36,8 +37,8 @@ export const SPOTDIFF_STAGES: Record<SpotDiffStageId, SpotDiffStageMeta> = {
       { id: 'shield_text', label: 'Tulisan Perisai Viking', cx: 1260, cy: 1488, r: 95 },
       { id: 'traffic_cone', label: 'Kerucut Lalu Lintas Kiri', cx: 178, cy: 1135, r: 85 },
       { id: 'tank_text', label: 'Tulisan Truk Tangki', cx: 1645, cy: 993, r: 115 },
-      { id: 'dispenser_num', label: 'Nomor Dispenser Pompa 2', cx: 649, cy: 743, r: 90 },
-      { id: 'shoe', label: 'Garis sepatu kiri', cx: 800, cy: 1550, r: 95 },
+      { id: 'dispenser_num1', label: 'Nomor Dispenser Pompa 1', cx: 649, cy: 743, r: 90 },
+      { id: 'dispenser_num2', label: 'Nomor Dispenser Pompa 2', cx: 985, cy: 845, r: 70 },
     ],
   },
   conservatory: {
@@ -176,129 +177,232 @@ export const MAX_SINGLE_STAGE_DIFFERENCES = Math.max(
   ...STAGE_ORDER.map((id) => SPOTDIFF_STAGES[id].differences.length),
 );
 
+export const STAGE_IMAGE_PAIRS: Record<
+  SpotDiffStageId,
+  { original: string; modified: string }
+> = {
+  cafe: {
+    original: '/assets/odins_eye_opt/cafe_orig.webp',
+    modified: '/assets/odins_eye_opt/cafe_mod.webp',
+  },
+  conservatory: {
+    original: '/assets/odins_eye_opt/conservatory_orig.webp',
+    modified: '/assets/odins_eye_opt/conservatory_mod.webp',
+  },
+  observatory: {
+    original: '/assets/odins_eye_opt/observatory_orig.webp',
+    modified: '/assets/odins_eye_opt/observatory_mod.webp',
+  },
+  spbu_sawah: {
+    original: '/assets/odins_eye_opt/spbu_sawah_orig.webp',
+    modified: '/assets/odins_eye_opt/spbu_sawah_mod.webp',
+  },
+  spbu_kincir: {
+    original: '/assets/odins_eye_opt/spbu_kincir_orig.webp',
+    modified: '/assets/odins_eye_opt/spbu_kincir_mod.webp',
+  },
+  spbu_dermaga: {
+    original: '/assets/odins_eye_opt/spbu_dermaga_orig.webp',
+    modified: '/assets/odins_eye_opt/spbu_dermaga_mod.webp',
+  },
+  spbu_jembatan: {
+    original: '/assets/odins_eye_opt/spbu_jembatan_orig.webp',
+    modified: '/assets/odins_eye_opt/spbu_jembatan_mod.webp',
+  },
+};
+
+const STAGE_ROTATION_STORAGE_KEY = 'sebuse_odins_eye_stage_rotation_v1';
+
+interface StoredStageRotation {
+  queue: SpotDiffStageId[];
+  lastStageId?: SpotDiffStageId;
+}
+
+let memoryRotationFallback: StoredStageRotation = { queue: [] };
+
+function shuffleStageIds(excludeFirst?: SpotDiffStageId): SpotDiffStageId[] {
+  const copy = [...STAGE_ORDER];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  if (excludeFirst && copy.length > 1 && copy[0] === excludeFirst) {
+    const swapIdx = 1 + Math.floor(Math.random() * (copy.length - 1));
+    const tmp = copy[0];
+    copy[0] = copy[swapIdx];
+    copy[swapIdx] = tmp;
+  }
+  return copy;
+}
+
+function readRotationState(): StoredStageRotation {
+  let state: StoredStageRotation = memoryRotationFallback;
+  try {
+    const raw = localStorage.getItem(STAGE_ROTATION_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<StoredStageRotation>;
+      if (parsed && Array.isArray(parsed.queue)) {
+        const validQueue = parsed.queue.filter((id): id is SpotDiffStageId =>
+          STAGE_ORDER.includes(id),
+        );
+        const validLast =
+          parsed.lastStageId && STAGE_ORDER.includes(parsed.lastStageId)
+            ? parsed.lastStageId
+            : undefined;
+        state = { queue: validQueue, lastStageId: validLast };
+      }
+    }
+  } catch {
+    // Ignore storage read error
+  }
+  return state;
+}
+
+function writeRotationState(nextState: StoredStageRotation): void {
+  memoryRotationFallback = nextState;
+  try {
+    localStorage.setItem(STAGE_ROTATION_STORAGE_KEY, JSON.stringify(nextState));
+  } catch {
+    // Ignore storage write error
+  }
+}
+
+export function peekNextSpotDiffStage(): SpotDiffStageId {
+  const state = readRotationState();
+  let queue = [...state.queue];
+  if (queue.length === 0) {
+    queue = shuffleStageIds(state.lastStageId);
+    writeRotationState({ queue, lastStageId: state.lastStageId });
+  } else if (queue[0] === state.lastStageId && queue.length > 1) {
+    const first = queue[0];
+    queue[0] = queue[1];
+    queue[1] = first;
+    writeRotationState({ queue, lastStageId: state.lastStageId });
+  }
+  return queue[0];
+}
+
+export function pickNextSpotDiffStage(): SpotDiffStageId {
+  const state = readRotationState();
+  let queue = [...state.queue];
+  if (queue.length === 0) {
+    queue = shuffleStageIds(state.lastStageId);
+  } else if (queue[0] === state.lastStageId && queue.length > 1) {
+    const first = queue[0];
+    queue[0] = queue[1];
+    queue[1] = first;
+  }
+
+  const nextStage = queue[0];
+  writeRotationState({
+    queue: queue.slice(1),
+    lastStageId: nextStage,
+  });
+  return nextStage;
+}
+
+const decodedImageCache = new Map<string, HTMLImageElement>();
+const readyImageUrls = new Set<string>();
+
+function preloadImageUrl(src: string): Promise<void> {
+  if (readyImageUrls.has(src)) return Promise.resolve();
+
+  const existing = decodedImageCache.get(src);
+  if (existing) {
+    if (existing.complete && existing.naturalWidth > 0) {
+      readyImageUrls.add(src);
+      return Promise.resolve();
+    }
+  }
+
+  return new Promise((resolve) => {
+    const img = existing ?? new Image();
+    img.decoding = 'async';
+    decodedImageCache.set(src, img);
+
+    const finalize = () => {
+      readyImageUrls.add(src);
+      resolve();
+    };
+
+    const onLoaded = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().then(finalize, finalize);
+      } else {
+        finalize();
+      }
+    };
+
+    img.addEventListener('load', onLoaded, { once: true });
+    img.addEventListener('error', () => resolve(), { once: true });
+
+    if (!existing) {
+      img.src = src;
+    }
+    if (img.complete && img.naturalWidth > 0) {
+      onLoaded();
+    }
+  });
+}
+
+export async function preloadSpotDiffStage(stageId: SpotDiffStageId): Promise<void> {
+  const pair = STAGE_IMAGE_PAIRS[stageId];
+  if (!pair) return;
+  await Promise.all([preloadImageUrl(pair.original), preloadImageUrl(pair.modified)]);
+}
+
+export async function preloadAllSpotDiffStages(
+  priorityFirst?: SpotDiffStageId,
+): Promise<void> {
+  const ordered = priorityFirst
+    ? [priorityFirst, ...STAGE_ORDER.filter((id) => id !== priorityFirst)]
+    : [...STAGE_ORDER];
+
+  for (const id of ordered) {
+    await preloadSpotDiffStage(id);
+  }
+}
+
 interface SceneProps {
   stageId: SpotDiffStageId;
   variant: 'original' | 'modified';
 }
 
 export function SpotDiffSceneSvg({ stageId, variant }: SceneProps) {
-  const isOrig = variant === 'original';
+  const pair = STAGE_IMAGE_PAIRS[stageId];
+  const src = variant === 'original' ? pair.original : pair.modified;
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(() =>
+    readyImageUrls.has(src) ? src : null,
+  );
 
-  if (stageId === 'cafe') {
-    const src = isOrig
-      ? '/assets/aistudio/Gemini_Generated_Image_30zpyg30zpyg30zp_e9f39fed.jpeg'
-      : '/assets/aistudio/Gemini_Generated_Image_nb60yanb60yanb60_bad6207a.jpeg';
-
-    return (
-      <svg
-        viewBox="0 0 2304 1728"
-        className="h-full w-full select-none block"
-        preserveAspectRatio="xMidYMid meet"
-        aria-hidden="true"
-      >
-        <image href={src} x="0" y="0" width="2304" height="1728" preserveAspectRatio="xMidYMid meet" />
-      </svg>
-    );
-  }
-
-  if (stageId === 'conservatory') {
-    const src = isOrig
-      ? '/assets/aistudio/Gemini_Generated_Image_rku5fnrku5fnrku5_9c165f0e.jpeg'
-      : '/assets/aistudio/Gemini_Generated_Image_rku5fnrku5fnrku5__1__109ec0c8.jpeg';
-
-    return (
-      <svg
-        viewBox="0 0 2688 1512"
-        className="h-full w-full select-none block"
-        preserveAspectRatio="xMidYMid meet"
-        aria-hidden="true"
-      >
-        <image href={src} x="0" y="0" width="2688" height="1512" preserveAspectRatio="xMidYMid meet" />
-      </svg>
-    );
-  }
-
-  if (stageId === 'spbu_sawah') {
-    const src = isOrig
-      ? '/assets/aistudio/Gemini_Generated_Image_za2usuza2usuza2u__1__40a5b0e6.jpeg'
-      : '/assets/aistudio/Gemini_Generated_Image_za2usuza2usuza2u_2ab8af2e.jpeg';
-
-    return (
-      <svg
-        viewBox="0 0 2688 1512"
-        className="h-full w-full select-none block"
-        preserveAspectRatio="xMidYMid meet"
-        aria-hidden="true"
-      >
-        <image href={src} x="0" y="0" width="2688" height="1512" preserveAspectRatio="xMidYMid meet" />
-      </svg>
-    );
-  }
-
-  if (stageId === 'spbu_kincir') {
-    const src = isOrig
-      ? '/assets/aistudio/Gemini_Generated_Image_wxysumwxysumwxys_5fc9187c.jpeg'
-      : '/assets/aistudio/Gemini_Generated_Image_wxysumwxysumwxys__1__51ebed21.jpeg';
-
-    return (
-      <svg
-        viewBox="0 0 2688 1512"
-        className="h-full w-full select-none block"
-        preserveAspectRatio="xMidYMid meet"
-        aria-hidden="true"
-      >
-        <image href={src} x="0" y="0" width="2688" height="1512" preserveAspectRatio="xMidYMid meet" />
-      </svg>
-    );
-  }
-
-  if (stageId === 'spbu_dermaga') {
-    const src = isOrig
-      ? '/assets/aistudio/Gemini_Generated_Image_q48uenq48uenq48u_ac0a1418.jpeg'
-      : '/assets/aistudio/Gemini_Generated_Image_q48uenq48uenq48u__1__513b4b36.jpeg';
-
-    return (
-      <svg
-        viewBox="0 0 2688 1512"
-        className="h-full w-full select-none block"
-        preserveAspectRatio="xMidYMid meet"
-        aria-hidden="true"
-      >
-        <image href={src} x="0" y="0" width="2688" height="1512" preserveAspectRatio="xMidYMid meet" />
-      </svg>
-    );
-  }
-
-  if (stageId === 'spbu_jembatan') {
-    const src = isOrig
-      ? '/assets/aistudio/Gemini_Generated_Image_mgzbi4mgzbi4mgzb_94035866.jpeg'
-      : '/assets/aistudio/Gemini_Generated_Image_mgzbi4mgzbi4mgzb__1__cf8f3faf.jpeg';
-
-    return (
-      <svg
-        viewBox="0 0 2688 1512"
-        className="h-full w-full select-none block"
-        preserveAspectRatio="xMidYMid meet"
-        aria-hidden="true"
-      >
-        <image href={src} x="0" y="0" width="2688" height="1512" preserveAspectRatio="xMidYMid meet" />
-      </svg>
-    );
-  }
-
-  // Stage 3: Observatory (SPBU Kebun Teh)
-  const src = isOrig
-    ? '/assets/aistudio/Gemini_Generated_Image_tgb2whtgb2whtgb2_18c3c2ee.jpeg'
-    : '/assets/aistudio/Gemini_Generated_Image_tgb2whtgb2whtgb2__1__3cef99f3.jpeg';
+  const loaded = readyImageUrls.has(src) || loadedSrc === src;
 
   return (
-    <svg
-      viewBox="0 0 2688 1512"
-      className="h-full w-full select-none block"
-      preserveAspectRatio="xMidYMid meet"
-      aria-hidden="true"
-    >
-      <image href={src} x="0" y="0" width="2688" height="1512" preserveAspectRatio="xMidYMid meet" />
-    </svg>
+    <div className="relative h-full w-full bg-[#0A3642]">
+      {!loaded && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 animate-pulse bg-[#0E4656]"
+        />
+      )}
+      <img
+        key={src}
+        src={src}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        decoding="sync"
+        fetchPriority="high"
+        onLoad={() => {
+          readyImageUrls.add(src);
+          setLoadedSrc(src);
+        }}
+        className={`h-full w-full object-fill select-none block transition-opacity duration-150 ${
+          loaded ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+    </div>
   );
 }
