@@ -26,10 +26,13 @@ import type {
   ExistingPlayerOption,
   GameKind,
   GameTimerConfig,
+  MemoryDifficulty,
   MemoryLeaderboardEntry,
+  PlayMode,
   PlayerProfileStats,
   PlayerSessionConfig,
   SpotDiffLeaderboardEntry,
+  SpotDiffStageId,
 } from './types/game';
 import {
   loadCustomAttractVideoBlob,
@@ -63,6 +66,9 @@ export default function App() {
   const [adminOpen, setAdminOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [adminInitialTab, setAdminInitialTab] = useState<AdminModalTab>('media');
+  const [selectedSpotDiffStageId, setSelectedSpotDiffStageId] = useState<SpotDiffStageId | null>(
+    null,
+  );
 
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -273,6 +279,7 @@ export default function App() {
       const remaining = Math.ceil(inactivityTimeoutSec - idleSec);
       if (remaining <= 0) {
         setPendingSetupGame(null);
+        setSelectedSpotDiffStageId(null);
         setAdminOpen(false);
         setRulesOpen(false);
         setIdleRemainingWarning(null);
@@ -312,6 +319,7 @@ export default function App() {
   const handleStartGame = (config: PlayerSessionConfig) => {
     markActivity();
     setSessionConfig(config);
+    setSelectedSpotDiffStageId(null);
     const targetGame = pendingSetupGame;
     setPendingSetupGame(null);
     if (targetGame === 'memory') {
@@ -319,6 +327,42 @@ export default function App() {
     } else if (targetGame === 'spot_diff') {
       setView('SPOT_DIFF');
     }
+  };
+
+  const handleAdminPlaySpotDiffStage = (
+    stageId: SpotDiffStageId,
+    playMode: PlayMode,
+    playerName: string,
+  ) => {
+    markActivity();
+    setSessionConfig((prev) => ({
+      ...prev,
+      playMode,
+      playerName: playMode === 'ranked' ? playerName : '',
+    }));
+    setSelectedSpotDiffStageId(stageId);
+    setPendingSetupGame(null);
+    setRulesOpen(false);
+    setAdminOpen(false);
+    setView('SPOT_DIFF');
+  };
+
+  const handleAdminPlayMemoryGame = (
+    difficulty: MemoryDifficulty,
+    playMode: PlayMode,
+    playerName: string,
+  ) => {
+    markActivity();
+    setSessionConfig({
+      playMode,
+      playerName: playMode === 'ranked' ? playerName : '',
+      memoryDifficulty: difficulty,
+    });
+    setSelectedSpotDiffStageId(null);
+    setPendingSetupGame(null);
+    setRulesOpen(false);
+    setAdminOpen(false);
+    setView('MEMORY');
   };
 
   const handleResetLeaderboard = async (game: GameKind) => {
@@ -441,12 +485,15 @@ export default function App() {
             playMode={sessionConfig.playMode}
             playerName={sessionConfig.playerName}
             user={user}
+            initialStageId={selectedSpotDiffStageId}
             onExitMenu={() => {
               markActivity();
+              setSelectedSpotDiffStageId(null);
               setView('MENU');
             }}
             onOpenLeaderboard={() => {
               markActivity();
+              setSelectedSpotDiffStageId(null);
               setLeaderboardTab('spot_diff');
               setView('LEADERBOARD');
             }}
@@ -545,6 +592,8 @@ export default function App() {
             onSaveTimerConfig={handleSaveTimerConfig}
             onUploadCustomVideo={handleUploadCustomVideo}
             onResetLeaderboard={handleResetLeaderboard}
+            onPlaySpotDiffStage={handleAdminPlaySpotDiffStage}
+            onPlayMemoryGame={handleAdminPlayMemoryGame}
             onPreviewAttractLoop={() => {
               setAdminOpen(false);
               setView('ATTRACT');

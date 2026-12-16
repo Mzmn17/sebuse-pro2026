@@ -54,8 +54,8 @@ export const ATTRACT_MEDIA_PRESETS: AttractMediaPresetInfo[] = [
     label: 'Gambar Poster Viking',
     description: 'Gambar ilustrasi statis Viking beresolusi ringan.',
     mediaType: 'image',
-    src: '/assets/aistudio/viking_poster.jpg',
-    posterSrc: '/assets/aistudio/viking_poster.jpg',
+    src: '/assets/games/covers/odins-eye-cover.jpg',
+    posterSrc: '/assets/games/covers/odins-eye-cover.jpg',
   },
   {
     id: 'arcade_image',
@@ -222,8 +222,8 @@ export function resolveAttractMediaSource(
     }
     return {
       mediaType: 'image',
-      src: '/assets/aistudio/viking_poster.jpg',
-      posterSrc: '/assets/aistudio/viking_poster.jpg',
+      src: '/assets/games/covers/odins-eye-cover.jpg',
+      posterSrc: '/assets/games/covers/odins-eye-cover.jpg',
     };
   }
 

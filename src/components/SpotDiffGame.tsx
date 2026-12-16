@@ -19,6 +19,7 @@ interface SpotDiffGameProps {
   playMode: PlayMode;
   playerName: string;
   user: User | null;
+  initialStageId?: SpotDiffStageId | null;
   onExitMenu: () => void;
   onOpenLeaderboard: () => void;
   onUserActivity: () => void;
@@ -40,6 +41,7 @@ export function SpotDiffGame({
   playMode,
   playerName,
   user,
+  initialStageId = null,
   onExitMenu,
   onOpenLeaderboard,
   onUserActivity,
@@ -48,7 +50,9 @@ export function SpotDiffGame({
 }: SpotDiffGameProps) {
   const activeTimeLimitSec = clampGameTimerSec(timeLimitSec, DEFAULT_SPOTDIFF_TIME_LIMIT_SEC);
 
-  const [stageId, setStageId] = useState<SpotDiffStageId>(() => pickNextSpotDiffStage());
+  const [stageId, setStageId] = useState<SpotDiffStageId>(
+    () => initialStageId ?? pickNextSpotDiffStage(),
+  );
   const [foundIds, setFoundIds] = useState<string[]>([]);
   const [totalMistakes, setTotalMistakes] = useState(0);
   const [stageHintsUsed, setStageHintsUsed] = useState(0);
@@ -254,12 +258,11 @@ export function SpotDiffGame({
     const normX = ((e.clientX - rect.left) / rect.width) * stage.viewWidth;
     const normY = ((e.clientY - rect.top) / rect.height) * stage.viewHeight;
 
-    const hit = stage.differences.find((d) => {
-      if (foundIds.includes(d.id)) return false;
-      const dx = normX - d.cx;
-      const dy = normY - d.cy;
-      return Math.hypot(dx, dy) <= d.r;
-    });
+    const matchesTarget = (d: (typeof stage.differences)[number]) =>
+      Math.hypot(normX - d.cx, normY - d.cy) <= d.r ||
+      (d.altSpot ? Math.hypot(normX - d.altSpot.cx, normY - d.altSpot.cy) <= d.altSpot.r : false);
+
+    const hit = stage.differences.find((d) => !foundIds.includes(d.id) && matchesTarget(d));
 
     if (hit) {
       soundFx.spotFound();
@@ -287,7 +290,7 @@ export function SpotDiffGame({
       }
     } else {
       const alreadyFound = stage.differences.some(
-        (d) => foundIds.includes(d.id) && Math.hypot(normX - d.cx, normY - d.cy) <= d.r,
+        (d) => foundIds.includes(d.id) && matchesTarget(d),
       );
       if (alreadyFound) return;
 
@@ -365,15 +368,16 @@ export function SpotDiffGame({
           const isFound = foundIds.includes(diff.id);
           const isHinted = hintTargetId === diff.id && !isFound;
           if (!isFound && !isHinted) return null;
+          const spot = panel === 'modified' && diff.altSpot ? diff.altSpot : diff;
 
           return (
             <div
               key={`${panel}-${diff.id}`}
               style={{
-                left: `${(diff.cx / stage.viewWidth) * 100}%`,
-                top: `${(diff.cy / stage.viewHeight) * 100}%`,
-                width: `${((diff.r * 2) / stage.viewWidth) * 100}%`,
-                height: `${((diff.r * 2) / stage.viewHeight) * 100}%`,
+                left: `${(spot.cx / stage.viewWidth) * 100}%`,
+                top: `${(spot.cy / stage.viewHeight) * 100}%`,
+                width: `${((spot.r * 2) / stage.viewWidth) * 100}%`,
+                height: `${((spot.r * 2) / stage.viewHeight) * 100}%`,
               }}
               className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-3 ${
                 isFound

@@ -14,6 +14,7 @@ import {
   Mail,
   Maximize2,
   Minimize2,
+  Play,
   RotateCcw,
   Search,
   ShieldCheck,
@@ -26,7 +27,10 @@ import type {
   AttractMediaConfig,
   GameKind,
   GameTimerConfig,
+  MemoryDifficulty,
+  PlayMode,
   PlayerProfileStats,
+  SpotDiffStageId,
 } from '../types/game';
 import {
   ADMIN_BOOTSTRAP_EMAIL,
@@ -40,10 +44,16 @@ import {
   MIN_GAME_TIMER_SEC,
   clampGameTimerSec,
   formatCountdownLabel,
+  getRuneRushDurationSec,
 } from '../utils/timerStorage';
+import {
+  SPOTDIFF_STAGES,
+  STAGE_IMAGE_PAIRS,
+  STAGE_ORDER,
+} from './SpotDiffScenes';
 import { firebaseConfig, parseFirebaseAuthError, type ParsedAuthError } from '../firebase/client';
 
-export type AdminModalTab = 'media' | 'timers' | 'reset' | 'database';
+export type AdminModalTab = 'media' | 'play' | 'timers' | 'reset' | 'database';
 
 interface AdminModalProps {
   initialTab?: AdminModalTab;
@@ -71,6 +81,16 @@ interface AdminModalProps {
   onResetLeaderboard: (
     game: GameKind,
   ) => Promise<{ deletedCount: number; skippedCount: number }>;
+  onPlaySpotDiffStage: (
+    stageId: SpotDiffStageId,
+    playMode: PlayMode,
+    playerName: string,
+  ) => void;
+  onPlayMemoryGame: (
+    difficulty: MemoryDifficulty,
+    playMode: PlayMode,
+    playerName: string,
+  ) => void;
   onPreviewAttractLoop: () => void;
   isFullscreen: boolean;
   onToggleFullscreen: () => void;
@@ -110,12 +130,17 @@ export function AdminModal({
   onSaveTimerConfig,
   onUploadCustomVideo,
   onResetLeaderboard,
+  onPlaySpotDiffStage,
+  onPlayMemoryGame,
   onPreviewAttractLoop,
   isFullscreen,
   onToggleFullscreen,
   onClose,
 }: AdminModalProps) {
   const [activeTab, setActiveTab] = useState<AdminModalTab>(initialTab);
+  const [adminPlayMode, setAdminPlayMode] = useState<PlayMode>('casual');
+  const [adminPlayerName, setAdminPlayerName] = useState('Admin');
+  const [adminPlayError, setAdminPlayError] = useState('');
   const [authBusy, setAuthBusy] = useState(false);
   const [authErrorInfo, setAuthErrorInfo] = useState<ParsedAuthError | null>(null);
   const [authNotice, setAuthNotice] = useState('');
@@ -401,12 +426,12 @@ export function AdminModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-modal-title"
     >
-      <div className="w-full max-w-2xl rounded-2xl border border-white/15 bg-[#0E4656] p-5 sm:p-6 shadow-2xl my-auto">
+      <div className="w-full max-w-3xl max-h-[90dvh] overflow-y-auto rounded-2xl border border-white/15 bg-[#0E4656] p-5 sm:p-6 shadow-2xl">
         {/* Header */}
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
@@ -432,7 +457,7 @@ export function AdminModal({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-xl bg-[#0A3642]/90 p-1 border border-white/15 mb-5">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 rounded-xl bg-[#0A3642]/90 p-1 border border-white/15 mb-5">
           <button
             type="button"
             onClick={() => setActiveTab('media')}
@@ -444,6 +469,18 @@ export function AdminModal({
           >
             <Film className="h-4 w-4 shrink-0" />
             <span>Media Looping</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('play')}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap min-h-[40px] ${
+              activeTab === 'play'
+                ? 'bg-[#ff422c] text-white'
+                : 'text-white/80 hover:text-white'
+            }`}
+          >
+            <Play className="h-4 w-4 shrink-0" />
+            <span>Mainkan</span>
           </button>
           <button
             type="button"
@@ -467,12 +504,12 @@ export function AdminModal({
             }`}
           >
             <RotateCcw className="h-4 w-4 shrink-0" />
-            <span>Reset Peringkat</span>
+            <span>Reset Skor</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('database')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap min-h-[40px] ${
+            className={`col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap min-h-[40px] ${
               activeTab === 'database'
                 ? 'bg-[#ff422c] text-white'
                 : 'text-white/80 hover:text-white'
@@ -649,7 +686,172 @@ export function AdminModal({
           </div>
         )}
 
-        {/* Tab 2: Per-Game Countdown Timer Configuration */}
+        {/* Tab 2: Direct Game Launcher & Image Picker */}
+        {activeTab === 'play' && (
+          <div className="space-y-5">
+            {/* Play Mode Switcher */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-white/15 bg-[#0A3642]/80 p-3.5">
+              <div>
+                <div className="text-sm font-semibold text-white">Mode Bermain Admin</div>
+                <p className="text-xs text-slate-300 mt-0.5">
+                  Pilih gambar mana saja untuk langsung dimainkan tanpa perlu diacak terlebih dahulu.
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5 rounded-lg bg-[#072933] p-1 border border-white/15 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAdminPlayMode('casual');
+                    setAdminPlayError('');
+                  }}
+                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap min-h-[34px] ${
+                    adminPlayMode === 'casual'
+                      ? 'bg-[#ff422c] text-white'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  Mode Santai
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAdminPlayMode('ranked');
+                    setAdminPlayError('');
+                  }}
+                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap min-h-[34px] ${
+                    adminPlayMode === 'ranked'
+                      ? 'bg-[#ff422c] text-white'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  Catat Peringkat
+                </button>
+              </div>
+            </div>
+
+            {adminPlayMode === 'ranked' && (
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="admin-player-name"
+                  className="block text-xs font-medium text-slate-200"
+                >
+                  Nama Pemain untuk Papan Peringkat
+                </label>
+                <input
+                  id="admin-player-name"
+                  type="text"
+                  maxLength={24}
+                  value={adminPlayerName}
+                  onChange={(e) => {
+                    setAdminPlayerName(e.target.value);
+                    setAdminPlayError('');
+                  }}
+                  placeholder="Masukkan nama pemain (min. 2 huruf)"
+                  className="w-full rounded-xl border border-white/20 bg-[#115365]/60 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-300/70 focus:border-[#ff422c] focus:outline-none"
+                />
+                {adminPlayError && (
+                  <p className="text-xs text-rose-400">{adminPlayError}</p>
+                )}
+              </div>
+            )}
+
+            {/* Odin's Eye Direct Image Picker */}
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-bold text-white">
+                  <Search className="h-4 w-4 text-[#ff422c]" />
+                  <span>Odin&apos;s Eye — Pilih Gambar Langsung</span>
+                </div>
+                <span className="text-xs text-slate-300 font-mono-num">
+                  {STAGE_ORDER.length} pilihan gambar · {formatCountdownLabel(timerConfig.odinsEyeSec)}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                {STAGE_ORDER.map((id) => {
+                  const stage = SPOTDIFF_STAGES[id];
+                  const thumb = STAGE_IMAGE_PAIRS[id].original;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => {
+                        const cleaned = adminPlayerName.trim().replace(/\s+/g, ' ');
+                        if (adminPlayMode === 'ranked' && cleaned.length < 2) {
+                          setAdminPlayError('Nama pemain minimal 2 karakter untuk mencatat peringkat.');
+                          return;
+                        }
+                        onPlaySpotDiffStage(id, adminPlayMode, cleaned || 'Admin');
+                      }}
+                      className="group overflow-hidden rounded-xl border border-white/15 bg-[#0A3642]/80 text-left hover:border-[#ff422c] transition-colors flex flex-col"
+                    >
+                      <div className="relative aspect-[16/9] w-full bg-[#115365] overflow-hidden">
+                        <img
+                          src={thumb}
+                          alt={stage.title}
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                        <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-lg bg-[#ff422c] px-2.5 py-1 text-[11px] font-bold text-white shadow">
+                          <Play className="h-3 w-3 fill-current" />
+                          Mainkan
+                        </span>
+                      </div>
+                      <div className="p-2.5">
+                        <div className="text-xs font-bold text-white truncate">{stage.title}</div>
+                        <div className="text-[11px] text-slate-300 mt-0.5 font-mono-num">
+                          {stage.differences.length} perbedaan
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Rune Rush Quick Launcher */}
+            <div className="space-y-2 border-t border-white/15 pt-4">
+              <div className="flex items-center gap-2 text-sm font-bold text-white">
+                <Layers className="h-4 w-4 text-[#ff422c]" />
+                <span>Rune Rush — Pilih Level Langsung</span>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {(
+                  [
+                    { id: 'easy', label: 'Mudah (4×3)' },
+                    { id: 'medium', label: 'Sedang (4×4)' },
+                    { id: 'hard', label: 'Sulit (6×4)' },
+                  ] as const
+                ).map((lvl) => (
+                  <button
+                    key={lvl.id}
+                    type="button"
+                    onClick={() => {
+                      const cleaned = adminPlayerName.trim().replace(/\s+/g, ' ');
+                      if (adminPlayMode === 'ranked' && cleaned.length < 2) {
+                        setAdminPlayError('Nama pemain minimal 2 karakter untuk mencatat peringkat.');
+                        return;
+                      }
+                      onPlayMemoryGame(lvl.id, adminPlayMode, cleaned || 'Admin');
+                    }}
+                    className="rounded-xl border border-white/15 bg-[#0A3642]/80 px-3 py-2.5 text-left hover:border-[#ff422c] hover:bg-[#115365]/60 transition-colors"
+                  >
+                    <div className="flex items-center justify-between gap-1 text-xs font-bold text-white">
+                      <span>{lvl.label}</span>
+                      <Play className="h-3.5 w-3.5 text-[#ff422c] shrink-0" />
+                    </div>
+                    <div className="text-[11px] text-slate-300 font-mono-num mt-0.5">
+                      {formatCountdownLabel(getRuneRushDurationSec(timerConfig, lvl.id))}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Tab 3: Per-Game Countdown Timer Configuration */}
         {activeTab === 'timers' && (
           <div className="space-y-4">
             <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
