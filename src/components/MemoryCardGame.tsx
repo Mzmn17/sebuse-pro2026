@@ -25,9 +25,9 @@ interface LevelRule {
   gridLabel: string;
   timeLimitSec: number;
   baseMatchPoints: number;
+  comboBonus: number;
   mismatchPenalty: number;
-  speedMultiplier: number;
-  accuracyMultiplier: number;
+  speedPointsPerSec: number;
 }
 
 const LEVEL_RULES: Record<MemoryDifficulty, LevelRule> = {
@@ -35,28 +35,28 @@ const LEVEL_RULES: Record<MemoryDifficulty, LevelRule> = {
     label: 'Mudah',
     gridLabel: '4×3',
     timeLimitSec: 60,
-    baseMatchPoints: 120,
-    mismatchPenalty: 15,
-    speedMultiplier: 20,
-    accuracyMultiplier: 5,
+    baseMatchPoints: 20,
+    comboBonus: 5,
+    mismatchPenalty: 5,
+    speedPointsPerSec: 1,
   },
   medium: {
     label: 'Sedang',
     gridLabel: '4×4',
     timeLimitSec: 90,
-    baseMatchPoints: 180,
-    mismatchPenalty: 20,
-    speedMultiplier: 25,
-    accuracyMultiplier: 8,
+    baseMatchPoints: 25,
+    comboBonus: 5,
+    mismatchPenalty: 5,
+    speedPointsPerSec: 1,
   },
   hard: {
     label: 'Sulit',
     gridLabel: '6×4',
     timeLimitSec: 120,
-    baseMatchPoints: 250,
-    mismatchPenalty: 25,
-    speedMultiplier: 30,
-    accuracyMultiplier: 12,
+    baseMatchPoints: 30,
+    comboBonus: 5,
+    mismatchPenalty: 5,
+    speedPointsPerSec: 1,
   },
 };
 
@@ -299,8 +299,8 @@ export function MemoryCardGame({
 
       const acc =
         totalMoves > 0 ? Math.min(100, Math.round((totalMatched / totalMoves) * 100)) : 100;
-      const spdBonus = isTimeout ? 0 : Math.max(0, timeLeft * rule.speedMultiplier);
-      const accBonus = isTimeout ? 0 : Math.round(acc * rule.accuracyMultiplier);
+      const spdBonus = isTimeout ? 0 : Math.max(0, timeLeft * rule.speedPointsPerSec);
+      const accBonus = isTimeout ? 0 : acc;
       const total = Math.max(0, baseMatchPoints + spdBonus + accBonus);
       const usedDurationSec = isTimeout
         ? activeTimeLimitSec
@@ -337,7 +337,7 @@ export function MemoryCardGame({
         }
       }
     },
-    [activeTimeLimitSec, difficulty, playMode, playerName, rule.accuracyMultiplier, rule.speedMultiplier, user],
+    [activeTimeLimitSec, difficulty, playMode, playerName, rule.speedPointsPerSec, user],
   );
 
   useEffect(() => {
@@ -428,8 +428,7 @@ export function MemoryCardGame({
 
       if (firstCard && secondCard && firstCard.symbolId === secondCard.symbolId) {
         const nextStreak = streak + 1;
-        const multiplier = Math.min(3, 1 + (nextStreak - 1) * 0.5);
-        const gained = Math.round(rule.baseMatchPoints * multiplier);
+        const gained = rule.baseMatchPoints + (nextStreak >= 2 ? rule.comboBonus : 0);
         const nextMatchPoints = matchPoints + gained;
         const nextMatchedPairs = matchedPairs + 1;
 
@@ -597,7 +596,7 @@ export function MemoryCardGame({
           {playMode === 'ranked' ? `Pemain: ${playerName}` : 'Mode Santai'}
         </span>
         <span className="font-mono-num shrink-0">
-          {streak > 1 ? `Kombo ×${Math.min(3, 1 + (streak - 1) * 0.5)}` : `Akurasi ${accuracyLive}%`}
+          {streak > 1 ? `Kombo ${streak}× (+${rule.comboBonus})` : `Akurasi ${accuracyLive}%`}
         </span>
       </div>
 
@@ -680,17 +679,21 @@ export function MemoryCardGame({
             </h2>
 
             <div className="mt-5 rounded-xl border border-white/15 bg-[#0A3642]/80 p-4 space-y-2.5 text-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-slate-300">Skor Pasangan &amp; Kombo ({rule.label})</span>
-                <span className="font-mono-num text-slate-100">{matchPoints.toLocaleString('id-ID')}</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-300">
+                  Pasangan &amp; Kombo (+{rule.baseMatchPoints}/psg, +{rule.comboBonus} beruntun)
+                </span>
+                <span className="font-mono-num text-slate-100 shrink-0">{matchPoints.toLocaleString('id-ID')}</span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-slate-300">Bonus Sisa Waktu ({formatTime(remainingSec)})</span>
-                <span className="font-mono-num text-slate-100">+{speedBonus.toLocaleString('id-ID')}</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-300">
+                  Bonus Sisa Waktu (+1/dtk · {formatTime(remainingSec)})
+                </span>
+                <span className="font-mono-num text-slate-100 shrink-0">+{speedBonus.toLocaleString('id-ID')}</span>
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-slate-300">Bonus Akurasi ({finalAccuracy}%)</span>
-                <span className="font-mono-num text-slate-100">+{accuracyBonus.toLocaleString('id-ID')}</span>
+                <span className="font-mono-num text-slate-100 shrink-0">+{accuracyBonus.toLocaleString('id-ID')}</span>
               </div>
               <div className="flex items-center justify-between border-t border-white/15 pt-2.5 text-base font-bold">
                 <span className="text-white">Total Skor Akhir</span>

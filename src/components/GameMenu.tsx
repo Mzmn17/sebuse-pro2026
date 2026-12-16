@@ -239,7 +239,7 @@ export function GameMenu({
                   <Search className="h-3.5 w-3.5 text-[#ff422c] shrink-0" />
                   <span>Ketelitian Visual</span>
                   <span aria-hidden="true">·</span>
-                  <span>1 Gambar Acak</span>
+                  <span>1 Gambar Berurutan</span>
                   <span aria-hidden="true">·</span>
                   <span>Hitung Mundur {formatCountdownLabel(timerConfig.odinsEyeSec)}</span>
                 </div>
@@ -248,7 +248,7 @@ export function GameMenu({
                   Odin&apos;s Eye
                 </h2>
                 <p className="mt-2 text-sm text-slate-200 leading-relaxed">
-                  Temukan seluruh perbedaan pada satu gambar yang tampil acak bergantian untuk setiap pemain sebelum waktu habis.
+                  Temukan seluruh perbedaan pada gambar yang tampil berurutan dari foto 1 hingga 10 secara bergantian sebelum waktu habis.
                 </p>
               </div>
 

@@ -121,15 +121,15 @@ export function RulesModal({ timerConfig, onClose }: RulesModalProps) {
                 <li className="flex items-start gap-2">
                   <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#ff422c] shrink-0" />
                   <span>
-                    Poin dasar <strong className="text-white">120 / 180 / 250</strong> dengan bonus{' '}
-                    <em>streak</em> hingga <strong className="text-white">3×</strong>. Salah cocok
-                    setelah langkah ke-2 mengurangi <strong className="text-rose-300">-15 / -20 / -25</strong>.
+                    Cocok bernilai <strong className="text-white">+20 / +25 / +30 poin</strong> per pasang
+                    sesuai level, ditambah kombo beruntun <strong className="text-white">+5</strong>. Salah cocok
+                    setelah langkah ke-2 mengurangi <strong className="text-rose-300">-5 poin</strong>.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#ff422c] shrink-0" />
                   <span>
-                    Selesai sebelum waktu habis memberi <strong className="text-emerald-300">bonus sisa waktu &amp; akurasi</strong>.
+                    Selesai sebelum waktu habis memberi <strong className="text-emerald-300">+1 poin per detik sisa &amp; nilai akurasi (%)</strong>.
                   </span>
                 </li>
               </ul>
@@ -153,24 +153,23 @@ export function RulesModal({ timerConfig, onClose }: RulesModalProps) {
                 <li className="flex items-start gap-2">
                   <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#ff422c] shrink-0" />
                   <span>
-                    Tiap sesi memainkan <strong className="text-white">1 gambar</strong> acak berbeda
-                    untuk setiap pemain (<strong className="text-white">7–8 perbedaan</strong>, batas{' '}
+                    Tiap sesi memainkan <strong className="text-white">1 gambar</strong> secara berurutan
+                    dari foto 1–10 (<strong className="text-white">15 perbedaan</strong>, batas{' '}
                     {formatCountdownLabel(timerConfig.odinsEyeSec)}).
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#ff422c] shrink-0" />
                   <span>
-                    Ketuk perbedaan bernilai <strong className="text-white">+250 poin</strong>{' '}
-                    (+50 per <em>streak</em>). Salah ketuk <strong className="text-rose-300">-40 poin</strong> &amp;
-                    mereset <em>streak</em>.
+                    Ketuk perbedaan bernilai <strong className="text-white">+20 poin</strong>. Salah ketuk{' '}
+                    <strong className="text-rose-300">-5 poin</strong> &amp; mereset beruntun.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#ff422c] shrink-0" />
                   <span>
-                    Maks <strong className="text-white">2 Petunjuk</strong> (-100/petunjuk), plus{' '}
-                    <strong className="text-emerald-300">bonus waktu &amp; ketelitian</strong> saat tuntas.
+                    Maks <strong className="text-white">2 Petunjuk</strong> (-15/petunjuk), plus{' '}
+                    <strong className="text-emerald-300">+1 poin/detik sisa &amp; bonus +50</strong> jika tanpa salah &amp; bantuan.
                   </span>
                 </li>
               </ul>

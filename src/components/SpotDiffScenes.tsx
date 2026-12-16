@@ -83,7 +83,7 @@ export const SPOTDIFF_STAGES: Record<SpotDiffStageId, SpotDiffStageMeta> = {
   observatory: {
     id: 'observatory',
     title: 'SPBU Senja Pertamina',
-    subtitle: 'Temukan 13 perbedaan di SPBU Pertamina saat matahari terbenam.',
+    subtitle: 'Temukan 15 perbedaan di SPBU Pertamina saat matahari terbenam.',
     viewWidth: 2688,
     viewHeight: 1512,
     aspectClass: 'aspect-[16/9]',
@@ -92,7 +92,7 @@ export const SPOTDIFF_STAGES: Record<SpotDiffStageId, SpotDiffStageMeta> = {
     differences: [
       { id: 'birds_sky', label: 'Kawanan Burung di Langit Kiri', cx: 662, cy: 186, r: 100 },
       { id: 'canopy_logo_red', label: 'Bagian Merah Logo Kanopi', cx: 1394, cy: 310, r: 80 },
-      { id: 'mypertamina_banner', label: 'Spanduk MyPertamina di Kanopi', cx: 866, cy: 540, r: 180 },
+      { id: 'mypertamina_banner', label: 'Spanduk MyPertamina di Kanopi', cx: 866, cy: 540, r: 160 },
       { id: 'bright_store_icon', label: 'Ikon Papan Bright Store', cx: 668, cy: 698, r: 60 },
       { id: 'atm_icon', label: 'logo atm', cx: 880, cy: 767, r: 60 },
       { id: 'price_turbo', label: 'Harga Pertamax Turbo di Totem', cx: 334, cy: 678, r: 70 },
@@ -206,7 +206,7 @@ export const SPOTDIFF_STAGES: Record<SpotDiffStageId, SpotDiffStageMeta> = {
       { id: 'tulisan_pertamina', label: 'tulisan pertamina utama', cx: 1300, cy: 750, r: 110 },
       { id: 'container', label: 'kontainer kuning', cx: 1850, cy: 700, r: 90},
       { id: 'Helicopter', label: 'helicopter', cx: 2150, cy: 460, r: 130 },
-      { id: 'pekerja_dekat_kontainer', label: 'pekerja dekat kontainer', cx: 1690, cy: 780, r: 90},
+      { id: 'pekerja_dekat_kontainer', label: 'pekerja dekat kontainer', cx: 1690, cy: 780, r: 82 },
       { id: 'boat_penyelamat', label: 'boat penyelamat', cx: 1410, cy: 1100, r: 110 },
       { id: 'plat_k3', label: 'plat k3', cx: 1200, cy: 1150, r: 80 },
       { id: 'worker_ditangga', label: 'pekerja di tangga', cx: 1000, cy: 1170, r: 95 },
@@ -311,11 +311,6 @@ export const STAGE_ORDER: SpotDiffStageId[] = [
   'spbu_nelayan',
 ];
 
-export const TOTAL_SPOTDIFF_DIFFERENCES = STAGE_ORDER.reduce(
-  (sum, id) => sum + SPOTDIFF_STAGES[id].differences.length,
-  0,
-);
-
 export const MAX_SINGLE_STAGE_DIFFERENCES = Math.max(
   ...STAGE_ORDER.map((id) => SPOTDIFF_STAGES[id].differences.length),
 );
@@ -366,96 +361,45 @@ export const STAGE_IMAGE_PAIRS: Record<
   },
 };
 
-const STAGE_ROTATION_STORAGE_KEY = 'sebuse_odins_eye_stage_rotation_v1';
+const STAGE_ROTATION_STORAGE_KEY = 'sebuse_odins_eye_stage_seq_v1';
 
-interface StoredStageRotation {
-  queue: SpotDiffStageId[];
-  lastStageId?: SpotDiffStageId;
-}
+let memoryNextIndexFallback = 0;
 
-let memoryRotationFallback: StoredStageRotation = { queue: [] };
-
-function shuffleStageIds(excludeFirst?: SpotDiffStageId): SpotDiffStageId[] {
-  const copy = [...STAGE_ORDER];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    const tmp = copy[i];
-    copy[i] = copy[j];
-    copy[j] = tmp;
-  }
-  if (excludeFirst && copy.length > 1 && copy[0] === excludeFirst) {
-    const swapIdx = 1 + Math.floor(Math.random() * (copy.length - 1));
-    const tmp = copy[0];
-    copy[0] = copy[swapIdx];
-    copy[swapIdx] = tmp;
-  }
-  return copy;
-}
-
-function readRotationState(): StoredStageRotation {
-  let state: StoredStageRotation = memoryRotationFallback;
+function readNextStageIndex(): number {
+  let idx = memoryNextIndexFallback;
   try {
     const raw = localStorage.getItem(STAGE_ROTATION_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<StoredStageRotation>;
-      if (parsed && Array.isArray(parsed.queue)) {
-        const validQueue = parsed.queue.filter((id): id is SpotDiffStageId =>
-          STAGE_ORDER.includes(id),
-        );
-        const validLast =
-          parsed.lastStageId && STAGE_ORDER.includes(parsed.lastStageId)
-            ? parsed.lastStageId
-            : undefined;
-        state = { queue: validQueue, lastStageId: validLast };
+    if (raw !== null) {
+      const parsed = Number.parseInt(raw, 10);
+      if (Number.isInteger(parsed) && parsed >= 0 && parsed < STAGE_ORDER.length) {
+        idx = parsed;
       }
     }
   } catch {
     // Ignore storage read error
   }
-  return state;
+  return ((idx % STAGE_ORDER.length) + STAGE_ORDER.length) % STAGE_ORDER.length;
 }
 
-function writeRotationState(nextState: StoredStageRotation): void {
-  memoryRotationFallback = nextState;
+function writeNextStageIndex(nextIndex: number): void {
+  const normalized = ((nextIndex % STAGE_ORDER.length) + STAGE_ORDER.length) % STAGE_ORDER.length;
+  memoryNextIndexFallback = normalized;
   try {
-    localStorage.setItem(STAGE_ROTATION_STORAGE_KEY, JSON.stringify(nextState));
+    localStorage.setItem(STAGE_ROTATION_STORAGE_KEY, String(normalized));
   } catch {
     // Ignore storage write error
   }
 }
 
 export function peekNextSpotDiffStage(): SpotDiffStageId {
-  const state = readRotationState();
-  let queue = [...state.queue];
-  if (queue.length === 0) {
-    queue = shuffleStageIds(state.lastStageId);
-    writeRotationState({ queue, lastStageId: state.lastStageId });
-  } else if (queue[0] === state.lastStageId && queue.length > 1) {
-    const first = queue[0];
-    queue[0] = queue[1];
-    queue[1] = first;
-    writeRotationState({ queue, lastStageId: state.lastStageId });
-  }
-  return queue[0];
+  return STAGE_ORDER[readNextStageIndex()];
 }
 
 export function pickNextSpotDiffStage(): SpotDiffStageId {
-  const state = readRotationState();
-  let queue = [...state.queue];
-  if (queue.length === 0) {
-    queue = shuffleStageIds(state.lastStageId);
-  } else if (queue[0] === state.lastStageId && queue.length > 1) {
-    const first = queue[0];
-    queue[0] = queue[1];
-    queue[1] = first;
-  }
-
-  const nextStage = queue[0];
-  writeRotationState({
-    queue: queue.slice(1),
-    lastStageId: nextStage,
-  });
-  return nextStage;
+  const currentIndex = readNextStageIndex();
+  const stageId = STAGE_ORDER[currentIndex];
+  writeNextStageIndex((currentIndex + 1) % STAGE_ORDER.length);
+  return stageId;
 }
 
 const decodedImageCache = new Map<string, HTMLImageElement>();

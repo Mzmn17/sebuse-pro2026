@@ -120,12 +120,12 @@ export function SpotDiffGame({
         soundFx.victory();
       }
 
-      const tBonus = isTimeout ? 0 : Math.max(0, timeLeft * 20);
+      const tBonus = isTimeout ? 0 : Math.max(0, timeLeft);
       const pBonus = isTimeout
         ? 0
         : finalMistakes === 0 && finalHints === 0
-          ? 450
-          : Math.max(0, 300 - finalMistakes * 50);
+          ? 50
+          : 0;
       const total = Math.max(0, baseScore + tBonus + pBonus);
       const usedDurationSec = isTimeout
         ? activeTimeLimitSec
@@ -268,7 +268,7 @@ export function SpotDiffGame({
       soundFx.spotFound();
       const nextFound = [...foundIds, hit.id];
       const nextStreak = streak + 1;
-      const gained = 250 + (nextStreak - 1) * 50;
+      const gained = 20;
       const nextScore = scorePointsRef.current + gained;
 
       currentStageFoundRef.current = nextFound.length;
@@ -296,7 +296,7 @@ export function SpotDiffGame({
 
       soundFx.wrongTap();
       stageMistakesRef.current += 1;
-      const nextScore = Math.max(0, scorePointsRef.current - 40);
+      const nextScore = Math.max(0, scorePointsRef.current - 5);
       scorePointsRef.current = nextScore;
       setTotalMistakes((prev) => prev + 1);
       setStreak(0);
@@ -331,7 +331,7 @@ export function SpotDiffGame({
     if (!gameStarted) setGameStarted(true);
 
     stageHintsRef.current += 1;
-    const nextScore = Math.max(0, scorePointsRef.current - 100);
+    const nextScore = Math.max(0, scorePointsRef.current - 15);
     scorePointsRef.current = nextScore;
     setHintTargetId(remaining[0].id);
     setStageHintsUsed((prev) => prev + 1);
@@ -506,7 +506,7 @@ export function SpotDiffGame({
           <span className="sm:hidden font-bold text-emerald-300 mr-2">
             {foundIds.length}/{totalDiffs}
           </span>
-          {streak > 1 ? `Rentetan ×${streak}` : `Temukan ${totalDiffs} perbedaan`}
+          {streak > 1 ? `${streak} Beruntun` : `+20/titik · ${totalDiffs} perbedaan`}
         </span>
       </div>
 
@@ -547,17 +547,19 @@ export function SpotDiffGame({
             </h2>
 
             <div className="mt-5 rounded-xl border border-white/15 bg-[#0A3642]/80 p-4 space-y-2.5 text-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-slate-300">Skor Temuan &amp; Rentetan</span>
-                <span className="font-mono-num text-slate-100">{scorePoints.toLocaleString('id-ID')}</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-300">Skor Temuan (+20/titik, -5 salah, -15 bantuan)</span>
+                <span className="font-mono-num text-slate-100 shrink-0">{scorePoints.toLocaleString('id-ID')}</span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-slate-300">Bonus Sisa Waktu ({formatTime(remainingSec)})</span>
-                <span className="font-mono-num text-slate-100">+{timeBonus.toLocaleString('id-ID')}</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-300">Bonus Sisa Waktu (+1/dtk · {formatTime(remainingSec)})</span>
+                <span className="font-mono-num text-slate-100 shrink-0">+{timeBonus.toLocaleString('id-ID')}</span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-slate-300">Bonus Ketelitian ({totalMistakes} salah)</span>
-                <span className="font-mono-num text-slate-100">+{precisionBonus.toLocaleString('id-ID')}</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-300">
+                  Bonus Tanpa Salah &amp; Bantuan ({totalMistakes === 0 && stageHintsUsed === 0 ? 'Sempurna' : `${totalMistakes} salah`})
+                </span>
+                <span className="font-mono-num text-slate-100 shrink-0">+{precisionBonus.toLocaleString('id-ID')}</span>
               </div>
               <div className="flex items-center justify-between border-t border-white/15 pt-2.5 text-base font-bold">
                 <span className="text-white">Total Skor Akhir</span>

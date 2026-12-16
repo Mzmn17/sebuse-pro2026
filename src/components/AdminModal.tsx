@@ -694,7 +694,7 @@ export function AdminModal({
               <div>
                 <div className="text-sm font-semibold text-white">Mode Bermain Admin</div>
                 <p className="text-xs text-slate-300 mt-0.5">
-                  Pilih gambar mana saja untuk langsung dimainkan tanpa perlu diacak terlebih dahulu.
+                  Pilih gambar mana saja untuk langsung dimainkan tanpa perlu mengikuti urutan sesi.
                 </p>
               </div>
               <div className="flex items-center gap-1.5 rounded-lg bg-[#072933] p-1 border border-white/15 shrink-0">
@@ -1062,7 +1062,7 @@ export function AdminModal({
                       </span>
                     </h3>
                     <p className="text-[11px] text-slate-300">
-                      Waktu hitung mundur untuk 1 gambar acak per sesi pemain.
+                      Waktu hitung mundur untuk 1 gambar berurutan per sesi pemain.
                     </p>
                   </div>
                 </div>

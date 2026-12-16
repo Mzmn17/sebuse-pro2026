@@ -69,10 +69,3 @@ export function formatCountdownLabel(sec: number): string {
   return `${mins} Mnt ${rem} Dtk`;
 }
 
-export function formatTimeMMSS(sec: number): string {
-  const safe = Math.max(0, Math.floor(Number.isFinite(sec) ? sec : 0));
-  const m = Math.floor(safe / 60);
-  const s = safe % 60;
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-}
-

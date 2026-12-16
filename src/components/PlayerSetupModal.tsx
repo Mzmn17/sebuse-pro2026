@@ -44,19 +44,19 @@ const DIFFICULTY_META: {
     id: 'easy',
     label: 'Mudah',
     grid: '4×3 (6 pasang)',
-    pointsLabel: '+120/pasang',
+    pointsLabel: '+20/pasang',
   },
   {
     id: 'medium',
     label: 'Sedang',
     grid: '4×4 (8 pasang)',
-    pointsLabel: '+180/pasang',
+    pointsLabel: '+25/pasang',
   },
   {
     id: 'hard',
     label: 'Sulit',
     grid: '6×4 (12 pasang)',
-    pointsLabel: '+250/pasang',
+    pointsLabel: '+30/pasang',
   },
 ];
 
@@ -440,15 +440,23 @@ export function PlayerSetupModal({
                   );
                 })}
               </div>
+              <p className="rounded-lg border border-white/10 bg-[#0A3642]/65 px-3 py-2 text-[11px] text-slate-300 leading-relaxed">
+                <strong className="text-white">Cara hitung poin:</strong> Cocok +20/+25/+30 per pasang · Kombo beruntun +5 · Salah buka -5 (setelah 2 langkah) · Selesai: +1 poin per detik sisa + nilai akurasi (%).
+              </p>
             </div>
           ) : (
             <div className="rounded-xl border border-white/15 bg-[#0A3642]/75 px-4 py-3 flex items-start gap-3">
               <Shuffle className="h-4 w-4 text-[#ff422c] shrink-0 mt-0.5" />
-              <div className="text-xs text-slate-200 leading-relaxed">
-                <strong className="text-white font-semibold">
-                  1 Gambar Acak · Hitung Mundur {formatCountdownLabel(timerConfig.odinsEyeSec)}:
-                </strong>{' '}
-                Setiap pemain memainkan 1 gambar berbeda secara bergiliran hingga seluruh perbedaan pada gambar ditemukan.
+              <div className="text-xs text-slate-200 leading-relaxed space-y-1">
+                <div>
+                  <strong className="text-white font-semibold">
+                    1 Gambar Berurutan · Hitung Mundur {formatCountdownLabel(timerConfig.odinsEyeSec)}:
+                  </strong>{' '}
+                  Setiap pemain memainkan 1 gambar secara berurutan dari foto 1 sampai 10 hingga seluruh perbedaan ditemukan.
+                </div>
+                <p className="text-[11px] text-slate-300">
+                  <strong className="text-white">Cara hitung poin:</strong> +20 per temuan · Salah ketuk -5 · Bantuan -15 · Selesai: +1 poin per detik sisa + bonus +50 jika tanpa salah &amp; bantuan.
+                </p>
               </div>
             </div>
           )}

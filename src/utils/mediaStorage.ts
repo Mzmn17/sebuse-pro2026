@@ -1,4 +1,3 @@
-import type { User } from 'firebase/auth';
 import type { AttractMediaConfig, AttractMediaPresetId } from '../types/game';
 
 export const ADMIN_BOOTSTRAP_EMAIL = 'muhazman441@gmail.com';
@@ -10,12 +9,6 @@ export const VALID_ATTRACT_PRESETS: AttractMediaPresetId[] = [
   'custom_image',
   'custom_video',
 ];
-
-export function isVerifiedCloudAdmin(user: User | null): boolean {
-  return Boolean(
-    user && user.email?.toLowerCase() === ADMIN_BOOTSTRAP_EMAIL && user.emailVerified,
-  );
-}
 
 const ATTRACT_CONFIG_STORAGE_KEY = 'sebuse_attract_media_config_v1';
 
