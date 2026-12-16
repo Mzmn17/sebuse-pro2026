@@ -1,4 +1,4 @@
-import { Play, Search, Layers, Trophy, Volume2, VolumeX, Film, ShieldCheck, Maximize2, Minimize2 } from 'lucide-react';
+import { Play, Search, Layers, Trophy, Info, Film, ShieldCheck, Maximize2, Minimize2 } from 'lucide-react';
 import type {
   GameKind,
   GameTimerConfig,
@@ -11,12 +11,11 @@ interface GameMenuProps {
   onSelectGame: (game: GameKind) => void;
   onOpenLeaderboard: (initialTab?: GameKind) => void;
   onOpenAdmin: () => void;
+  onOpenAbout: () => void;
   onReturnToAttract: () => void;
   memoryLeaders: MemoryLeaderboardEntry[];
   spotDiffLeaders: SpotDiffLeaderboardEntry[];
   timerConfig: GameTimerConfig;
-  muted: boolean;
-  onToggleMute: () => void;
   isFullscreen: boolean;
   onToggleFullscreen: () => void;
 }
@@ -28,12 +27,11 @@ export function GameMenu({
   onSelectGame,
   onOpenLeaderboard,
   onOpenAdmin,
+  onOpenAbout,
   onReturnToAttract,
   memoryLeaders,
   spotDiffLeaders,
   timerConfig,
-  muted,
-  onToggleMute,
   isFullscreen,
   onToggleFullscreen,
 }: GameMenuProps) {
@@ -118,16 +116,12 @@ export function GameMenu({
 
             <button
               type="button"
-              onClick={onToggleMute}
-              aria-label={muted ? 'Aktifkan suara permainan' : 'Bisukan suara permainan'}
+              onClick={onOpenAbout}
+              aria-label="Tentang aplikasi dan kredit Sebuse Pro"
               className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-[#0A3642]/80 px-3.5 py-2 text-xs sm:text-sm font-medium text-white hover:bg-[#166479] transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
             >
-              {muted ? (
-                <VolumeX className="h-4 w-4 text-slate-300" />
-              ) : (
-                <Volume2 className="h-4 w-4 text-[#ff422c]" />
-              )}
-              <span>{muted ? 'Suara Mati' : 'Suara Aktif'}</span>
+              <Info className="h-4 w-4 text-[#ff422c] shrink-0" />
+              <span>About</span>
             </button>
 
             <button

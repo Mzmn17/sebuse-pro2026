@@ -51,6 +51,7 @@ import { SpotDiffGame } from './components/SpotDiffGame';
 import { LeaderboardPanel } from './components/LeaderboardPanel';
 import { AdminModal, type AdminModalTab } from './components/AdminModal';
 import { RulesModal } from './components/RulesModal';
+import { AboutModal } from './components/AboutModal';
 import { peekNextSpotDiffStage, preloadSpotDiffStage } from './components/SpotDiffScenes';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { soundFx } from './utils/sound';
@@ -65,6 +66,7 @@ export default function App() {
   const [leaderboardTab, setLeaderboardTab] = useState<GameKind>('memory');
   const [adminOpen, setAdminOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [adminInitialTab, setAdminInitialTab] = useState<AdminModalTab>('media');
   const [selectedSpotDiffStageId, setSelectedSpotDiffStageId] = useState<SpotDiffStageId | null>(
     null,
@@ -282,6 +284,7 @@ export default function App() {
         setSelectedSpotDiffStageId(null);
         setAdminOpen(false);
         setRulesOpen(false);
+        setAboutOpen(false);
         setIdleRemainingWarning(null);
         setView('ATTRACT');
       } else if (remaining <= 5) {
@@ -343,6 +346,7 @@ export default function App() {
     setSelectedSpotDiffStageId(stageId);
     setPendingSetupGame(null);
     setRulesOpen(false);
+    setAboutOpen(false);
     setAdminOpen(false);
     setView('SPOT_DIFF');
   };
@@ -361,6 +365,7 @@ export default function App() {
     setSelectedSpotDiffStageId(null);
     setPendingSetupGame(null);
     setRulesOpen(false);
+    setAboutOpen(false);
     setAdminOpen(false);
     setView('MEMORY');
   };
@@ -425,27 +430,34 @@ export default function App() {
             onSelectGame={(game) => {
               markActivity();
               setRulesOpen(false);
+              setAboutOpen(false);
               setPendingSetupGame(game);
             }}
             onOpenLeaderboard={(tab) => {
               markActivity();
               setRulesOpen(false);
+              setAboutOpen(false);
               if (tab) setLeaderboardTab(tab);
               setView('LEADERBOARD');
             }}
             onOpenAdmin={() => {
               setRulesOpen(false);
+              setAboutOpen(false);
               openAdminModal('media');
+            }}
+            onOpenAbout={() => {
+              markActivity();
+              setRulesOpen(false);
+              setAboutOpen(true);
             }}
             onReturnToAttract={() => {
               setRulesOpen(false);
+              setAboutOpen(false);
               setView('ATTRACT');
             }}
             memoryLeaders={memoryLeaders}
             spotDiffLeaders={spotDiffLeaders}
             timerConfig={timerConfig}
-            muted={muted}
-            onToggleMute={handleToggleMute}
             isFullscreen={isFullscreen}
             onToggleFullscreen={() => {
               markActivity();
@@ -530,12 +542,22 @@ export default function App() {
         )}
 
         {/* Rules Explanation Modal (Shown after leaving Attract Loop) */}
-        {rulesOpen && view === 'MENU' && !pendingSetupGame && !adminOpen && (
+        {rulesOpen && view === 'MENU' && !pendingSetupGame && !adminOpen && !aboutOpen && (
           <RulesModal
             timerConfig={timerConfig}
             onClose={() => {
               markActivity();
               setRulesOpen(false);
+            }}
+          />
+        )}
+
+        {/* Cinematic About & Movie End-Credits Modal */}
+        {aboutOpen && view === 'MENU' && !pendingSetupGame && !adminOpen && (
+          <AboutModal
+            onClose={() => {
+              markActivity();
+              setAboutOpen(false);
             }}
           />
         )}
