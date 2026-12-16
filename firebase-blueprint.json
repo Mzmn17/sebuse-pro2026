@@ -74,7 +74,7 @@
         },
         "stageId": {
           "type": "string",
-          "enum": ["cafe", "conservatory", "observatory", "spbu_sawah", "spbu_kincir", "spbu_dermaga", "spbu_jembatan", "spbu_bandara", "tbbm_sulawesi"],
+          "enum": ["cafe", "conservatory", "observatory", "spbu_sawah", "spbu_kincir", "spbu_dermaga", "spbu_jembatan", "spbu_bandara", "tbbm_sulawesi", "spbu_nelayan"],
           "description": "Scene stage completed."
         },
         "foundCount": {

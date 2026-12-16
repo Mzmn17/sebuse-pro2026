@@ -269,6 +269,33 @@ export const SPOTDIFF_STAGES: Record<SpotDiffStageId, SpotDiffStageMeta> = {
       { id: 'pipa_atap_damkar', label: 'Selang Merah Atap Mobil Damkar Kiri', cx: 210, cy: 1068, r: 75 },
     ],
   },
+  spbu_nelayan: {
+    id: 'spbu_nelayan',
+    title: 'SPBU Dermaga Senja',
+    subtitle: 'Temukan 15 perbedaan di SPBU Nelayan pesisir saat senja.',
+    viewWidth: 2688,
+    viewHeight: 1512,
+    aspectClass: 'aspect-[16/9]',
+    panelWidthClass:
+      'w-[min(calc(100cqw_-_4px),calc((100cqh_-_76px)/2*16/9))] landscape:w-[min(calc((100cqw_-_28px)/2),calc((100cqh_-_34px)*16/9))] lg:w-[min(calc((100cqw_-_28px)/2),calc((100cqh_-_34px)*16/9))]',
+    differences: [
+      { id: 'kawanan_burung', label: 'Kawanan Burung di Langit Kanan Atas', cx: 2248, cy: 298, r: 165 },
+      { id: 'bendera_pinisi', label: 'Bendera Merah Putih pada Kapal Pinisi', cx: 1572, cy: 466, r: 65 },
+      { id: 'tulisan_kanopi_pertamina', label: 'Tulisan PERTAMINA pada Kanopi SPBU', cx: 1121, cy: 684, r: 85 },
+      { id: 'truk_tangki_dermaga', label: 'Truk Tangki Pertamina di Tepi Dermaga', cx: 1414, cy: 818, r: 120 },
+      { id: 'perahu_kayu_dermaga', label: 'Perahu Kayu di Dermaga Kecil SPBU', cx: 1218, cy: 965, r: 105 },
+      { id: 'tiang_lampu_lentera', label: 'Tiang Lampu Lentera Ujung Dermaga', cx: 2307, cy: 790, r: 120 },
+      { id: 'perahu_cadik_dermaga', label: 'Perahu Cadik di Samping Dermaga Kanan', cx: 2318, cy: 1205, r: 185 },
+      { id: 'kucing_peti_ikan', label: 'Kucing & Tumpukan Peti Ikan Dermaga', cx: 1454, cy: 1251, r: 110 },
+      { id: 'becak_depan_warung', label: 'Becak Merah di Depan Warung Rumbia', cx: 247, cy: 1289, r: 130 },
+      { id: 'tandan_pisang_warung', label: 'Tandan Pisang Kiri di Depan Warung', cx: 161, cy: 1045, r: 70 },
+      { id: 'wanita_baju_merah_muda', label: 'Wanita Baju Merah Muda Dekat Totem', cx: 473, cy: 1183, r: 85 },
+      { id: 'totem_logo_harga', label: 'Logo & Daftar Harga pada Totem SPBU', cx: 501, cy: 883, r: 125 },
+      { id: 'anak_kecil_kuning', label: 'Anak Kecil Baju Kuning Belakang Motor', cx: 764, cy: 1125, r: 52 },
+      { id: 'motor_di_jalan', label: 'Warna Sepeda Motor di Jalan (Merah / Hijau)', cx: 642, cy: 1135, r: 62 },
+      { id: 'motor_area_pompa', label: 'Warna Motor di Area Pompa (Merah / Hijau)', cx: 839, cy: 975, r: 78 },
+    ],
+  },
 };
 
 export const STAGE_ORDER: SpotDiffStageId[] = [
@@ -281,6 +308,7 @@ export const STAGE_ORDER: SpotDiffStageId[] = [
   'spbu_jembatan',
   'spbu_bandara',
   'tbbm_sulawesi',
+  'spbu_nelayan',
 ];
 
 export const TOTAL_SPOTDIFF_DIFFERENCES = STAGE_ORDER.reduce(
@@ -331,6 +359,10 @@ export const STAGE_IMAGE_PAIRS: Record<
   tbbm_sulawesi: {
     original: '/assets/games/odins-eye/tbbm_sulawesi_orig.webp',
     modified: '/assets/games/odins-eye/tbbm_sulawesi_mod.webp',
+  },
+  spbu_nelayan: {
+    original: '/assets/games/odins-eye/spbu_nelayan_orig.webp',
+    modified: '/assets/games/odins-eye/spbu_nelayan_mod.webp',
   },
 };
 

@@ -6,7 +6,7 @@ export type PlayMode = 'ranked' | 'casual';
 
 export type MemoryDifficulty = 'easy' | 'medium' | 'hard';
 
-export type SpotDiffStageId = 'cafe' | 'conservatory' | 'observatory' | 'spbu_sawah' | 'spbu_kincir' | 'spbu_dermaga' | 'spbu_jembatan' | 'spbu_bandara' | 'tbbm_sulawesi';
+export type SpotDiffStageId = 'cafe' | 'conservatory' | 'observatory' | 'spbu_sawah' | 'spbu_kincir' | 'spbu_dermaga' | 'spbu_jembatan' | 'spbu_bandara' | 'tbbm_sulawesi' | 'spbu_nelayan';
 
 export type AttractMediaType = 'video' | 'image';
 

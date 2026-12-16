@@ -107,7 +107,7 @@ service cloud.firestore {
         && data.score >= 0
         && data.score <= 1000000
         && data.stageId is string
-        && data.stageId in ['cafe', 'conservatory', 'observatory', 'spbu_sawah', 'spbu_kincir', 'spbu_dermaga', 'spbu_jembatan', 'spbu_bandara', 'tbbm_sulawesi']
+        && data.stageId in ['cafe', 'conservatory', 'observatory', 'spbu_sawah', 'spbu_kincir', 'spbu_dermaga', 'spbu_jembatan', 'spbu_bandara', 'tbbm_sulawesi', 'spbu_nelayan']
         && data.foundCount is int
         && data.foundCount >= 1
         && data.foundCount <= 20
